@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Virtual de Polinomios - Evaluación Automatizada</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --blue-block: #3498db;
+            --gold: #f1c40f;
+            --green: #27ae60;
+            --text-dark: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eec;
+            background-image: radial-gradient(#fff 20%, transparent 20%), radial-gradient(#fff 20%, transparent 20%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Contenedor principal anti-colapso */
+        .contenedor-principal {
+            width: 100%;
+            max-width: 850px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+        }
+
+        #interfaz-juego, #pantalla-registro, #pantalla-diploma {
+            background: #ffffffea;
+            border: 4px solid var(--primary);
+            border-radius: 15px;
+            padding: 25px;
+            width: 100%;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            box-sizing: border-box;
+        }
+
+        #pantalla-registro { 
+            max-width: 460px; 
+            text-align: center; 
+        }
+
+        h1, h2, h3 { color: var(--primary); text-align: center; margin-top: 0; }
+        p { color: var(--text-dark); font-size: 0.95rem; line-height: 1.5; }
+        
+        .input-nombre {
+            width: 85%;
+            padding: 12px;
+            font-size: 16px;
+            margin: 15px 0;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            text-align: center;
+            outline: none;
+        }
+        .input-nombre:focus { border-color: var(--primary); }
+
+        /* Marcador de Puntos */
+        .marcador-puntos {
+            display: flex;
+            justify-content: space-between;
+            background: #34495e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* Notificaciones */
+        #notificacion-local {
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            min-height: 20px;
+            display: none;
+        }
+        .alerta-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alerta-exito { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+
+        /* --- Panel de Polinomios --- */
+        .expresion-matematica {
+            background: #f8f9fa;
+            border: 2px dashed var(--primary);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #d35400;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .seccion-analisis {
+            background: #fff;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .pregunta-item {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .pregunta-item:last-child { border-bottom: none; }
+
+        .pregunta-item label {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 16px;
+            width: 60%;
+        }
+
+        .pregunta-item input[type="number"], .pregunta-item select {
+            width: 100px;
+            padding: 6px;
+            font-size: 15px;
+            text-align: center;
+            font-weight: bold;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+        }
+        .pregunta-item input:focus, .pregunta-item select:focus { border-color: var(--blue-block); }
+
+        .btn-comprobar {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-comprobar:hover:not(:disabled) { background: #219a52; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .btn-inicio { background: var(--green); color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 6px; width: 85%; font-weight: bold; cursor: pointer;}
+        .btn-inicio:hover { background: #219a52; }
+
+        /* --- ESTILO DEL DIPLOMA --- */
+        #pantalla-diploma {
+            max-width: 700px;
+            text-align: center;
+            border: 10px double var(--gold);
+            background: #fffdf2;
+            padding: 40px;
+        }
+        .marco-diploma { border: 2px solid #d4af37; padding: 20px; }
+        .titulo-diploma { font-family: 'Georgia', serif; font-size: 32px; color: #996515; margin-bottom: 10px; font-weight: bold; }
+        .nombre-estudiante { font-family: 'Courier New', monospace; font-size: 28px; font-weight: bold; color: var(--primary); text-decoration: underline; margin: 20px 0; }
+        .texto-diploma { font-size: 18px; line-height: 1.6; color: #444; }
+        .sello { font-size: 50px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="contenedor-principal">
+
+    <div id="pantalla-registro">
+        <h2>Laboratorio de Expresiones Algebraicas</h2>
+        <p>Introduce tu nombre completo para dar inicio al análisis analítico de Polinomios (Grado, Términos y Coeficientes):</p>
+        <input type="text" id="nombre-alumno" class="input-nombre" placeholder="Nombre completo del estudiante">
+        <br>
+        <button class="btn-inicio" onclick="registrarEstudiante()">Comenzar Laboratorio</button>
+    </div>
+
+    <div id="interfaz-juego" style="display: none;">
+        <div class="marcador-puntos">
+            <span id="display-nombre">Estudiante: ---</span>
+            <span id="display-puntos">Puntuación: 0.0 / 5.0 (0 de 10 aciertos)</span>
+        </div>
+
+        <h1>Caracterización de Polinomios 📊</h1>
+        <p style="text-align: center;">Analiza con atención el polinomio presentado y extrae sus propiedades algebraicas fundamentales:</p>
+        
+        <div id="polinomio-objetivo" class="expresion-matematica">---</div>
+
+        <div id="notificacion-local"></div>
+
+        <div class="seccion-analisis">
+            <div class="pregunta-item">
+                <label for="ans-terminos">1. ¿Número de términos del polinomio?</label>
+                <input type="number" id="ans-terminos" min="1" max="10" placeholder="?">
+            </div>
+            
+            <div class="pregunta-item">
+                <label for="ans-grado">2. ¿Grado absoluto del polinomio?</label>
+                <input type="number" id="ans-grado" min="0" max="20" placeholder="?">
+            </div>
+
+            <div class="pregunta-item">
+                <label for="ans-tipo">3. Clasificación según sus términos:</label>
+                <select id="ans-tipo">
+                    <option value="">-- Elija --</option>
+                    <option value="Monomio">Monomio</option>
+                    <option value="Binomio">Binomio</option>
+                    <option value="Trinomio">Trinomio</option>
+                    <option value="Polinomio">Polinomio (>3 tér.)</option>
+                </select>
+            </div>
+
+            <div class="pregunta-item">
+                <label for="ans-independiente">4. ¿Valor del término independiente?</label>
+                <input type="number" id="ans-independiente" placeholder="?">
+            </div>
+        </div>
+
+        <button id="btn-verificar" class="btn-comprobar" onclick="evaluarRespuestas()">Comprobar Atributos</button>
+    </div>
+
+    <div id="pantalla-diploma" style="display: none;">
+        <div class="marco-diploma">
+            <div class="titulo-diploma">CERTIFICADO EN ÁLGEBRA</div>
+            <p style="font-style: italic; font-size: 16px; color:#777;">Otorgado con honor a:</p>
+            <div id="diploma-nombre" class="nombre-estudiante">---</div>
+            <p class="texto-diploma">
+                Por demostrar un dominio técnico sobresaliente en la identificación, conteo de términos, clasificación y determinación del grado absoluto de expresiones polinómicas complejas en el módulo analítico automatizado.
+            </p>
+            <div class="sello">📊📐🏅</div>
+            <p style="font-size: 15px; font-weight: bold; margin-top: 25px; color: var(--primary);">
+                Institución Educativa Narciso Cabal Salcedo
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const comunicacion_com5A = {
+        enviarNota: function(nota) {
+            console.log("Enviando nota al sistema central:", nota);
+            if (window.parent && window.parent.postMessage) {
+                window.parent.postMessage({
+                    tipo: 'NOTIFICACION_NOTA',
+                    nota: nota
+                }, '*');
+            }
+        }
+    };
+</script>
+
+<script>
+    let nombreEstudiante = "";
+    let aciertos = 0;
+    let puntos = 0.0;
+    
+    // Propiedades del polinomio actual
+    let polinomioActual = {
+        texto: "",
+        numTerminos: 0,
+        gradoAbsoluto: 0,
+        tipo: "",
+        terminoIndependiente: 0
+    };
+
+    function registrarEstudiante() {
+        let inputNom = document.getElementById('nombre-alumno').value.trim();
+        if (inputNom === "") {
+            alert("Por favor, introduce tu nombre para iniciar.");
+            return;
+        }
+        nombreEstudiante = inputNom;
+        document.getElementById('display-nombre').innerText = `Estudiante: ${nombreEstudiante}`;
+        document.getElementById('pantalla-registro').style.display = 'none';
+        document.getElementById('interfaz-juego').style.display = 'block';
+        generarPolinomioAleatorio();
+    }
+
+    function generarPolinomioAleatorio() {
+        ocultarNotificacion();
+        limpiarCampos();
+        
+        // Reiniciamos variables temporales
+        let terminosArray = [];
+        let gradoMaximo = 0;
+        
+        // Decidir cuántos términos tendrá (entre 1 y 4)
+        let totalTerminos = Math.floor(Math.random() * 4) + 1;
+        let tieneIndependiente = Math.random() > 0.3; // 70% probabilidad de tener término independiente si hay espacio
+        
+        // Si es monomio, preferiblemente que no sea solo un número fijo
+        if (totalTerminos === 1) tieneIndependiente = false;
+
+        let letras = ['x', 'y', 'a', 'm'];
+        let letraActual = letras[Math.floor(Math.random() * letras.length)];
+
+        for (let i = 0; i < totalTerminos; i++) {
+            // Si es el último término y se decidió dejar un término independiente
+            if (i === totalTerminos - 1 && tieneIndependiente && totalTerminos > 1) {
+                let valorInd = (Math.floor(Math.random() * 15) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                polinomioActual.terminoIndependiente = valorInd;
+                terminosArray.push(valorInd > 0 ? `+ ${valorInd}` : `- ${Math.abs(valorInd)}`);
+            } else {
+                // Término algebraico con variable
+                let coef = Math.floor(Math.random() * 9) + 1;
+                let exponente = Math.floor(Math.random() * 5) + 1; 
+                let signo = (Math.random() > 0.5 || i === 0) ? '+' : '-';
+                
+                if (exponente > gradoMaximo) {
+                    gradoMaximo = exponente;
+                }
+
+                let termStr = "";
+                if (i > 0) termStr += signo + " ";
+                else if (signo === '-') termStr += "-";
+
+                termStr += (coef === 1) ? "" : coef;
+                termStr += letraActual;
+                if (exponente > 1) termStr += `<sup>${exponente}</sup>`;
+                
+                terminosArray.push(termStr);
+            }
+        }
+
+        // Si no se generó de forma natural un término independiente, su valor es 0
+        if (!tieneIndependiente || totalTerminos === 1) {
+            polinomioActual.terminoIndependiente = 0;
+        }
+
+        // Unir cadenas para construir el polinomio visual
+        let textoFinal = terminosArray.join(" ");
+        if (textoFinal.startsWith("+ ")) textoFinal = textoFinal.substring(2);
+
+        polinomioActual.texto = textoFinal;
+        polinomioActual.numTerminos = totalTerminos;
+        polinomioActual.gradoAbsoluto = gradoMaximo;
+        
+        if (totalTerminos === 1) polinomioActual.tipo = "Monomio";
+        else if (totalTerminos === 2) polinomioActual.tipo = "Binomio";
+        else if (totalTerminos === 3) polinomioActual.tipo = "Trinomio";
+        else polinomioActual.tipo = "Polinomio";
+
+        document.getElementById('polinomio-objetivo').innerHTML = polinomioActual.texto;
+        document.getElementById('btn-verificar').disabled = false;
+    }
+
+    function limpiarCampos() {
+        document.getElementById('ans-terminos').value = "";
+        document.getElementById('ans-grado').value = "";
+        document.getElementById('ans-tipo').value = "";
+        document.getElementById('ans-independiente').value = "";
+    }
+
+    function mostrarNotificacion(texto, tipoClase) {
+        const el = document.getElementById('notificacion-local');
+        el.innerText = texto;
+        el.className = tipoClase;
+        el.style.display = 'block';
+    }
+
+    function ocultarNotificacion() {
+        document.getElementById('notificacion-local').style.display = 'none';
+    }
+
+    function evaluarRespuestas() {
+        let uTerminos = parseInt(document.getElementById('ans-terminos').value);
+        let uGrado = parseInt(document.getElementById('ans-grado').value);
+        let uTipo = document.getElementById('ans-tipo').value;
+        let uIndependiente = parseInt(document.getElementById('ans-independiente').value);
+
+        if (isNaN(uTerminos) || isNaN(uGrado) || uTipo === "" || isNaN(uIndependiente)) {
+            mostrarNotificacion("Error: Debes responder a todos los cuatro criterios antes de evaluar.", "alerta-error");
+            return;
+        }
+
+        // Validación estricta paso a paso
+        if (
+            uTerminos === polinomioActual.numTerminos &&
+            uGrado === polinomioActual.gradoAbsoluto &&
+            uTipo === polinomioActual.tipo &&
+            uIndependiente === polinomioActual.terminoIndependiente
+        ) {
+            aciertos++;
+            puntos += 0.5;
+            
+            document.getElementById('display-puntos').innerText = `Puntuación: ${puntos.toFixed(1)} / 5.0 (${aciertos} de 10 aciertos)`;
+            document.getElementById('btn-verificar').disabled = true;
+
+            if (aciertos >= 10) {
+                document.getElementById('interfaz-juego').style.display = 'none';
+                document.getElementById('diploma-nombre').innerText = nombreEstudiante;
+                document.getElementById('pantalla-diploma').style.display = 'block';
+                
+                comunicacion_com5A.enviarNota(5.0); 
+            } else {
+                mostrarNotificacion("¡Excelente análisis! Todas las propiedades son correctas. Avanzando al siguiente...", "alerta-exito");
+                setTimeout(generarPolinomioAleatorio, 2500);
+            }
+        } else {
+            mostrarNotificacion("Existen inconsistencias en los datos extraídos. Verifica con cuidado los coeficientes, exponentes o signos.", "alerta-error");
+        }
+    }
+</script>
+</body>
+</html>
